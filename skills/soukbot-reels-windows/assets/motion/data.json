@@ -1,0 +1,15 @@
+{
+  "template": "kinetic",
+  "duration": 3,
+  "fps": 30,
+  "transparent": true,
+  "y": 0.36,
+  "text": "بيع أكثر مع Soukbot",
+  "highlight": "Soukbot",
+  "label": "",
+  "from": 0,
+  "value": 4200,
+  "suffix": "دج",
+  "bars": [{"label": "أ", "value": 40}, {"label": "ب", "value": 75}],
+  "colors": {"background": "#101828", "surface": "#1D2939", "text": "#FFFFFF", "accent": "#FFB020", "on_accent": "#101828"}
+}
