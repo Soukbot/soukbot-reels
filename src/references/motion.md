@@ -31,7 +31,7 @@ Make one project per video or series and reuse it: one data file per animation. 
 | `counter` | `label`, `from`, `value`, `suffix` | A price or a real count |
 | `chart` | `label`, `bars`: `[{"label", "value"}]` | Two to five real numbers |
 
-All templates also take `duration`, `fps` (same as the reel), `transparent`, `y` (0 top to 1 bottom) and `colors`. Copy `colors` from the reel's `brand`. The numbers in the sample file are placeholders: replace them with real ones.
+All templates also take `duration`, `fps` (same as the reel), `transparent`, `y` (0 top to 1 bottom) and `colors`. Copy `colors` from the reel's `brand`. The numbers in the sample file are placeholders: replace them with real ones. For darija, check the file with `reel.py darija price.json`.
 
 A `counter` with `from` higher than `value` reads as a price cut. Use it only when the old price was real.
 

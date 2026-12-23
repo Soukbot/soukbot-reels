@@ -2,7 +2,7 @@
 
 A Claude skill that makes vertical reels (1080x1920) for Instagram, TikTok, YouTube Shorts and Meta ads. Describe the video, give Claude your recording or photos, and get a finished MP4.
 
-Built for Algerian sellers: captions work in darija, Arabic, French and English, also mixed in one sentence.
+Built for Algerian sellers: captions work in **Algerian darija**, Arabic, French and English, also mixed in one sentence. The darija guide and checker come from [DarijaDZ](https://github.com/MusAutomation/darijadz-skill) (MIT), so the text does not slip into Moroccan, Tunisian or formal Arabic.
 
 ## What it does
 
@@ -38,7 +38,7 @@ None of these are bundled. They are installed on your computer when needed.
 
 ## Good to know
 
-- Speech recognition makes mistakes in darija. Claude shows you the text to correct before rendering.
+- Speech recognition makes mistakes in Algerian darija. Claude shows you the text to correct before rendering.
 - Use videos, music and pictures only when you have the right to.
 - Videos are edited on your computer. In Claude Code, the text and still frames Claude looks at are sent to Claude.
 

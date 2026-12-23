@@ -38,6 +38,9 @@ with tempfile.TemporaryDirectory(prefix="reel test é ") as tmp:           # a s
             assert (i["width"], i["height"]) == (1080, 1920) and abs(i["duration"] - 3) < .1, i
         e["scenes"].insert(0, {"type": "overlay", "file": "hyperframes.mov", "start": 0.5, "end": 3})
     (d / "edit.json").write_text(json.dumps(e, ensure_ascii=False), "utf8")
+    assert "no foreign" in reel("darija", d / "edit.json")
+    (d / "ma.txt").write_text("هاد المنتوج ديالك زوين، دابا تقدر تشريه", "utf8")
+    assert "Moroccan" in reel("darija", d / "ma.txt")
     reel("check", d / "edit.json")
     reel("still", d / "edit.json", "--at", 1, "-o", d / "s.png")
     reel("render", d / "edit.json", "-o", d / "out.mp4")

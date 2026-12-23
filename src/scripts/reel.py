@@ -6,6 +6,7 @@
   reel.py probe SOURCE                         size, duration, frame rate, HDR
   reel.py words SOURCE -o words.json [--lang ar|fr|en] [--prompt "names"] [--srt F | --script F]
   reel.py draft SOURCE --words words.json -o edit.json [--pause 0.45] [--keep 0.18] [--no-cut]
+  reel.py darija FILE...                       find words that are not Algerian (edit.json, words.json or text)
   reel.py check edit.json                      validate the edit without rendering
   reel.py still edit.json --at 3.2 -o x.png    one exact output frame (repeat --at for several)
   reel.py render edit.json -o out.mp4 [--draft]
@@ -185,7 +186,9 @@ def spread(tokens, spans):
 
 
 def whisper(a):
-    lang = None if a.lang == "auto" else a.lang
+    lang = {"auto": None, "dz": "ar"}.get(a.lang, a.lang)
+    if a.lang == "dz":                                         # steer spelling towards Algerian darija
+        a.prompt = DZ_PROMPT + (" " + a.prompt if a.prompt else "")
     try:
         import mlx_whisper
     except ImportError:
@@ -239,6 +242,33 @@ def speech(path, min_pause=0.3, step=0.02):
         else:
             spans.append([i, i + 1])
     return [(s * step, e * step) for s, e in spans if (e - s) * step >= 0.08] or [(0.0, len(x) / 16000)]
+
+
+DZ_PROMPT = "واش راكم؟ ليوم راني نهضر بالدارجة الجزائرية: دروك، بزاف، تاع، كاين، ما كانش، علاش، شحال، نبعثلك، الكوموند، السومة، دج، الولايات."
+
+
+def cmd_darija(a):
+    sys.path.insert(0, str(HERE.parent / "references" / "darijadz" / "scripts"))
+    from darija_lint import lint_line
+    keys = ("text", "kicker", "sub", "title", "name", "price", "note", "before", "after", "button", "caption", "label", "suffix")
+    found = 0
+    for path in a.files:
+        lines = []
+        if path.lower().endswith(".json"):
+            d = load_json(path)
+            if isinstance(d.get("words"), list):               # speech: report, never rewrite what was said
+                w = [x["text"] for x in d["words"]]
+                lines = [("speech", " ".join(w[i:i + 10])) for i in range(0, len(w), 10)]
+            for s in [d, d.get("intro"), d.get("outro"), *(d.get("scenes") or [])]:
+                if isinstance(s, dict):
+                    lines += [(s.get("type", "text"), str(s[k])) for k in keys if s.get(k)] + [(s.get("type"), str(x)) for x in s.get("items") or []]
+        else:
+            lines = [(f"line {n}", t) for n, t in enumerate(Path(path).read_text("utf-8-sig").splitlines(), 1)]
+        for where, text in lines:
+            for f in lint_line(text):
+                found += 1
+                print(f"{path} [{where}] {f['level']} {f['dialect']}: «{f['word']}» -> {f['use']}   | {text[:90]}")
+    print(f"{found} words to look at" if found else "no foreign or formal words found")
 
 
 def cmd_draft(a):
@@ -1103,9 +1133,10 @@ def main():
     out = o("-o", "--output", required=True)
     add("doctor", cmd_doctor)
     add("probe", cmd_probe, o("source"))
-    add("words", cmd_words, o("source"), out, o("--lang", default="ar"), o("--prompt"), o("--model"), o("--device", default="cpu", help="cuda with an NVIDIA card"), o("--srt"), o("--script"))
+    add("words", cmd_words, o("source"), out, o("--lang", default="dz", help="dz (Algerian darija), ar, fr, en, auto"), o("--prompt"), o("--model"), o("--device", default="cpu", help="cuda with an NVIDIA card"), o("--srt"), o("--script"))
     add("draft", cmd_draft, o("source"), out, o("--words"), o("--pause", type=float, default=.45), o("--keep", type=float, default=.18),
         o("--no-cut", action="store_true"))
+    add("darija", cmd_darija, o("files", nargs="+"))
     add("check", cmd_check, o("edit"))
     add("still", cmd_still, o("edit"), out, o("--at", type=float, action="append", required=True))
     add("render", cmd_render, o("edit"), out, o("--draft", action="store_true"))

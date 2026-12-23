@@ -2,7 +2,7 @@
 
 Write one text per platform the user publishes on. The video does the explaining; the text helps people find it and act.
 
-- **Language:** the darija, French or mix used in the video. If the user wants all three languages, write each one naturally instead of translating word for word.
+- **Language:** the Algerian darija, French or mix used in the video. Save darija text to a file and check it with `reel.py darija FILE`. If the user wants all three languages, write each one naturally instead of translating word for word.
 - **First line:** the words a buyer would type (product name and use), plus a reason to watch. Instagram hides the rest after about 125 characters.
 - **Then:** who it is for or one condition, and one clear action. For an offer add the real price, delivery and payment.
 - **Do not** retell the video, promise results, or add urgency that is not true.
