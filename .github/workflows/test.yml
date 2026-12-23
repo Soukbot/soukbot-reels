@@ -1,0 +1,27 @@
+name: test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-latest, skill: soukbot-reels-mac}
+          - {os: windows-latest, skill: soukbot-reels-windows}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Install ffmpeg
+        run: if [ "$RUNNER_OS" = macOS ]; then brew install ffmpeg; else choco install ffmpeg -y; fi
+      - run: python build.py
+      - run: python skills/${{ matrix.skill }}/scripts/reel.py setup
+      - run: python tests/smoke.py skills/${{ matrix.skill }} --motion
