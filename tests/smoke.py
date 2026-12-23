@@ -47,6 +47,8 @@ with tempfile.TemporaryDirectory(prefix="reel test é ") as tmp:           # a s
     i = info(d / "out.mp4")
     assert (i["width"], i["height"], i["fps"]) == (1080, 1920, 30) and abs(i["duration"] - kept - 2) < .15, i
     assert "no measured problems" in reel("qa", d / "out.mp4")
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:d=1", "-f", "lavfi", "-i", "anullsrc", "-shortest", str(d / "quiet.mp4")], check=True)
+    assert "silent" in reel("qa", d / "quiet.mp4")
     (d / "bad.json").write_text('{"source": "nope.mp4", "zzz": 1}', "utf8")
     reel("check", d / "bad.json", ok=False)
 print("ALL PASSED")

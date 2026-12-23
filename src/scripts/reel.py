@@ -952,10 +952,12 @@ def cmd_qa(a):
     if i["audio"]:
         log = run(["ffmpeg", "-hide_banner", "-nostats", "-i", a.video, "-af", "ebur128=peak=true", "-vn", "-f", "null", "-"]).stderr.decode()
         s = log[log.rindex("Summary:"):]
-        lufs, tp = float(re.search(r"I:\s+(-?[\d.]+)", s)[1]), float(re.search(r"Peak:\s+(-?[\d.]+)", s)[1])
+        lufs, tp = (float(re.search(rf"{k}:\s+(-?(?:inf|[\d.]+))", s)[1]) for k in ("I", "Peak"))
         print(f"loudness {lufs} LUFS, true peak {tp} dBTP")
-        if abs(lufs + 14) > 1.5: bad.append("loudness is far from -14 LUFS")
-        if tp > -.5: bad.append("peak too high")
+        if lufs <= -69: bad.append("the sound track is silent")
+        else:
+            if abs(lufs + 14) > 1.5: bad.append("loudness is far from -14 LUFS")
+            if tp > -.5: bad.append("peak too high")
     else:
         bad.append("no sound")
     log = run(["ffmpeg", "-hide_banner", "-nostats", "-i", a.video, "-vf", "blackdetect=d=0.2:pix_th=0.05", "-an", "-f", "null", "-"]).stderr.decode()
@@ -965,6 +967,8 @@ def cmd_qa(a):
     for k in range(n):
         t = i["duration"] * (k + .5) / n
         raw = run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", a.video, "-frames:v", 1, "-vf", f"scale={tw}:{th}", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"]).stdout
+        if len(raw) != tw * th * 3:                            # the sound can outlast the picture
+            continue
         im = Image.frombytes("RGB", (tw, th), raw)
         ImageDraw.Draw(im).text((8, 6), f"{t:.1f}s", fill="white", stroke_width=2, stroke_fill="black", font_size=22)
         sheet.paste(im, (k % cols * tw, k // cols * th))
